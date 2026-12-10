@@ -33,6 +33,8 @@ updates:
         patterns: ["*"]
 ```
 
+For classic git-flow, add `target-branch: "develop"` to each entry; otherwise Dependabot opens PRs against `main`, bypassing the release process.
+
 Include only ecosystems the repo uses. Without `groups`, Dependabot opens one PR per update.
 
 Dependabot preserves pinned SHAs and their version comments for both Actions (`@<sha> # v1.2.3`) and frozen pre-commit hooks. Optionally add a `cooldown` (e.g., `default-days: 7`) so brand-new releases aren't adopted immediately.

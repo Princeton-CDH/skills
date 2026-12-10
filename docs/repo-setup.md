@@ -13,7 +13,7 @@ The agent inspects the repo, reports what's in place, and then works through one
 1. **Pre-commit hooks** — chooses from a menu of team hooks, pins them, and documents setup
 1. **GitHub Actions** — checks via pre-commit, unit tests with uv, marimo check and Pages publish, CodeQL; pinned, least-privilege workflows
 1. **Dependabot** — grouped weekly updates for Actions and pre-commit hooks
-1. **GitHub rulesets** — protected `main` (and `develop` for git-flow) with required reviews and checks
+1. **GitHub rulesets** — light protection: no deleting or force-pushing `main` (and `develop` for git-flow); PRs and passing checks required only on `main`
 
 It can optionally track progress in a GitHub issue: it reuses an existing setup issue if there is one, or offers to create one, then comments and checks off items as each topic is done. It never closes the issue.
 

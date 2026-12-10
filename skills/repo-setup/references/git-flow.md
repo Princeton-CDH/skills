@@ -58,9 +58,15 @@ git config gitflow.path.hooks gitflow-hooks
 Hooks the team has used:
 
 - `pre-flow-release-start`: abort unless local `main` and `develop` match the remote and the tree is clean.
-- `post-flow-release-finish`: create a `feature/post-release-update` branch for the develop version bump and changelog section.
+- `post-flow-release-finish`: create a `feature/post-release-update` branch for the develop version bump and changelog section. Only needed if `develop` requires PRs; with the default [rulesets](rulesets.md), the bump can be committed to `develop` directly.
 
 Filters can transform release versions or tag messages (e.g., reject non-semver versions, append the changelog to the tag message). Offer these only if the user asks; they add per-repo scripts to maintain.
+
+## Branch rules (classic)
+
+Rulesets can't restrict which branch a PR comes from. If the user wants that enforced, offer a small workflow that fails PRs into `main` unless they come from `release/` or `hotfix/`, and PRs into `develop` unless they come from `feature/`, `bugfix/`, `dependabot/`, or `main`. Example: [spanerr `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml). It's optional; most mistakes here are caught in review.
+
+Keep rulesets light so the release workflow doesn't require extra PRs; see [rulesets.md](rulesets.md).
 
 ## Document in the README
 
