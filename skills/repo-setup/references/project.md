@@ -28,14 +28,20 @@ Ask which Python version to pin; default to the latest version the dependencies 
 For projects with versioned releases, add a `CHANGELOG.md` if there's none (also check for `CHANGELOG.rst` and `docs/changelog.rst`). Start with a heading for the upcoming version so contributors and the `release-prep` skill have a place to add entries:
 
 ```markdown
-# Change & Version Information
+# CHANGELOG
 
-## 0.1.0
+## [0.1.0] - Unreleased
 
 - Initial release
+
+[0.1.0]: https://github.com/<owner>/<repo>/tree/0.1.0
 ```
 
-Keep entries short and user-facing, grouped by area or type as the project grows. Example: [spanerr](https://github.com/Princeton-CDH/spanerr/blob/main/CHANGELOG.md). Skip this for GitHub flow projects without releases unless the user wants one. A PR check that reminds contributors to update it is in [github-actions.md](github-actions.md).
+- **Headings:** `## [<version>] - <YYYY-MM-DD>`; use `Unreleased` until the release date is known. Bracketed versions are reference-style links.
+- **Links:** one per version at the bottom of the file, pointing to the release tag, oldest first. Add the new version's link when adding its heading; it resolves once the tag is pushed. Use the repo's tag format (e.g., `1.0` vs `1.0.0`).
+- **Entries:** short and user-facing; link issues inline (`[#362](https://github.com/<owner>/<repo>/issues/362)`); group under `###` subheadings by area or type as the project grows.
+
+On an existing changelog, match its style rather than converting it unless asked. Example: [remarx](https://github.com/Princeton-CDH/remarx/blob/main/CHANGELOG.md). Skip this for GitHub flow projects without releases unless the user wants one. A PR check that reminds contributors to update it is in [github-actions.md](github-actions.md).
 
 ## marimo projects
 
