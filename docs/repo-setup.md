@@ -2,7 +2,7 @@
 
 An agent skill that sets up a new Princeton-CDH repository or modernizes an existing one. The instructions the agent follows are in [`SKILL.md`](../skills/repo-setup/SKILL.md); this file is for humans.
 
-**Status:** draft (v0.1.0), not yet tested on real repos.
+**Status:** draft (v0.1.0), tested on [madad#9](https://github.com/Princeton-CDH/madad/pull/9).
 
 ## What it does
 
@@ -11,9 +11,11 @@ The agent inspects the repo, reports what's in place, and then works through one
 1. **Branching model** — classic git-flow for software with versioned releases, GitHub flow for lighter-weight projects; installs and configures [git-flow-next](https://git-flow.sh)
 1. **Project setup** — `pyproject.toml`, `uv.lock`, `.python-version`, marimo config, `CHANGELOG.md` for versioned releases, README local development section
 1. **Pre-commit hooks** — chooses from a menu of team hooks, pins them, and documents setup
-1. **GitHub Actions** — checks via pre-commit, unit tests with uv, changelog check, marimo check and Pages publish, CodeQL; pinned, least-privilege workflows
-1. **Dependabot** — grouped weekly updates for Actions and pre-commit hooks
+1. **GitHub Actions** — checks via pre-commit, unit tests with uv, git-flow PR branch check, changelog check, marimo check and Pages publish, CodeQL; pinned, least-privilege workflows
+1. **Dependabot** — grouped weekly updates with a 7-day cooldown for Actions, pre-commit hooks, and uv; security updates and secret scanning
 1. **GitHub rulesets** — light protection: no deleting or force-pushing `main` (and `develop` for git-flow); PRs and passing checks required only on `main`
+
+It can defer steps that depend on unmerged project code to a later run.
 
 It can optionally track progress in a GitHub issue: it reuses an existing setup issue if there is one, or offers to create one, then comments and checks off items as each topic is done. It never closes the issue.
 

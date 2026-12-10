@@ -29,7 +29,8 @@ Read only the reference for the topic you're working on. Rulesets come last beca
 - **Remote settings need separate confirmation.** Anything that changes GitHub state (rulesets, repository settings, pushing branches, issues and comments) needs its own explicit yes, even if local changes were approved. Show the exact command or payload first.
 - **One source of truth.** Don't duplicate versions or flags between local tooling and CI; e.g., CI should run the same pre-commit config contributors use.
 - **Match the repo.** Follow its existing layout, naming, and config locations (e.g., `pyproject.toml` vs separate files) unless the user wants to change them.
-- **Never** force-push, rewrite shared history, or disable hooks (`--no-verify`).
+- **Never** force-push shared branches (`main`, `develop`), rewrite shared history, or disable hooks (`--no-verify`). Use `--force-with-lease` only on the setup branch, after a rebase, with the user's approval.
+- **Attribution:** name the skill in the PR description only, e.g., "Set up with the repo-setup skill (<harness>, <model>)". Don't add co-author trailers to commits; the user can add an `Assisted-by:` line if they want one.
 
 ## Workflow
 
@@ -47,9 +48,15 @@ Read only the reference for the topic you're working on. Rulesets come last beca
 
    - open setup issues (`gh issue list --search "setup in:title"`), or one the user names
 
+   - current branch and whether it starts from up-to-date `develop` (or `main`); see "Starting the setup branch" in [references/git-flow.md](references/git-flow.md)
+
+   - project code that hasn't been merged yet, which some steps depend on
+
    For a new repo, also ask what it is and whether it will have versioned releases.
 
 1. **Report** a short table: each topic, what exists, and whether it looks current, missing, or worth improving. Ask which topics to include (default: those that need work, in the order above).
+
+   **Deferred items:** if project code isn't merged yet, do everything that doesn't depend on it now, and list what's deferred (e.g., tests, Ruff fixes) on the tracking issue or in the summary. Re-running the skill later picks them up from that list.
 
 1. **Tracking issue (optional).** If a setup issue exists, use it as the plan. Otherwise offer to create one; see [references/tracking-issue.md](references/tracking-issue.md).
 
@@ -57,7 +64,7 @@ Read only the reference for the topic you're working on. Rulesets come last beca
 
 1. **Document** contributor-facing setup in the README (install steps, branching model, how to run checks) as part of the relevant topic, not as a separate pass.
 
-1. **Finish** with a summary: changed, verified, skipped (with reason), and follow-ups that need a human (e.g., settings only available in the GitHub UI, rulesets to add once CI has run).
+1. **Finish** with a summary: changed, verified, skipped (with reason), deferred, and follow-ups that need a human (e.g., settings only available in the GitHub UI, rulesets to add once CI has run, Dependabot version updates starting only once its config reaches `main`).
 
 ## Related skills
 

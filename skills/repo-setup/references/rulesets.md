@@ -35,9 +35,14 @@ If legacy branch protection exists, propose moving it to a ruleset rather than k
 
 A required check matches a **job name** (or the job's `name:` if set), not the workflow name or file. Only add checks that have run at least once and always run on PRs (no path filters). If a job is renamed or removed, the ruleset must be updated or PRs will wait forever.
 
-```sh
-gh pr checks <pr-number>   # names of checks that ran
-```
+Because a check has to have run before it can be required, do this in order:
+
+1. Push the setup branch and open the PR.
+1. Let the checks run (`gh pr checks <pr-number>` lists their names).
+1. Create the rulesets, requiring those checks.
+1. Merge the PR.
+
+If no checks run, look for merge conflicts first: `pull_request` workflows don't run on a PR that can't be merged (`gh pr view <n> --json mergeable,mergeStateStatus`).
 
 ## Create with gh
 
