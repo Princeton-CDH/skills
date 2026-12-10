@@ -30,22 +30,48 @@ git flow init --preset=github --defaults    # lighter-weight
 git flow overview                           # show resulting config
 ```
 
-Without a scope option, config is written to the local `.git/config` only, so every contributor must repeat it. git-flow-next's `--shared` option writes a committable `.gitflow` file instead, which teammates are offered on first use. Ask the user which they prefer; `--shared` avoids documenting per-clone commands but is newer and less tested by the team.
+By default, config is written to the local `.git/config` only, so every contributor must repeat it. To share it, write it to a committed `.gitflow` file with `--file` and have each clone include it. git-flow-next has no `--shared` option.
+
+```sh
+git flow init --preset=classic --defaults --file=.gitflow
+git config --local include.path ../.gitflow   # each clone, once
+```
+
+Run the `include.path` line in the clone you're setting up (it's local only), and put it in the README for other contributors. Ask the user whether they want shared or per-clone config.
 
 ## Team configuration (classic)
 
-Optional settings the team uses. Apply with `git config` (or include in `.gitflow` when shared):
+Settings the team uses. Add them to `.gitflow` with `git config -f .gitflow ...` when shared, or run them as plain `git config` per clone:
 
 ```sh
 # fetch before release operations and before starting topic branches
-git config gitflow.release.fetch true
-git config gitflow.feature.start.fetch true
-git config gitflow.bugfix.start.fetch true
-git config gitflow.hotfix.start.fetch true
+git config -f .gitflow gitflow.release.fetch true
+git config -f .gitflow gitflow.feature.start.fetch true
+git config -f .gitflow gitflow.bugfix.start.fetch true
+git config -f .gitflow gitflow.hotfix.start.fetch true
 # commit message when finish auto-updates develop from main
-git config gitflow.release.finish.updatemessage "chore: sync %b from %p"
-git config gitflow.hotfix.finish.updatemessage "chore: sync %b from %p"
+git config -f .gitflow gitflow.release.finish.updatemessage "chore: sync %b from %p"
+git config -f .gitflow gitflow.hotfix.finish.updatemessage "chore: sync %b from %p"
 ```
+
+## Updating topic branches
+
+`git flow feature update` (and `bugfix`/`hotfix`) **rebases** onto the base branch: the classic preset sets `downstreamStrategy = rebase`. Many people expect a merge, so explain this in the README. The team default is to keep rebase:
+
+- A branch that hasn't been pushed: rebase, nothing else to do.
+- A pushed branch, including one with an open PR: rebase, then `git push --force-with-lease`. This refuses to overwrite commits on the remote that you haven't fetched, so it's safe on your own topic branch. Never force-push `main` or `develop`.
+- If the rebase is painful (many conflicts, or others commit to the same branch), abort it (`git rebase --abort`) and merge instead: `git merge develop`.
+
+## Starting the setup branch
+
+Before making changes, check that the setup branch starts from current `develop` (or `main` for GitHub flow):
+
+```sh
+git fetch
+git merge-base --is-ancestor origin/develop HEAD && echo up to date
+```
+
+If it isn't, rebase onto `develop` before doing anything else. Don't copy files from other unmerged branches to get a head start; that causes conflicts and pulls another branch's changes into this PR.
 
 ## Optional hooks and filters
 
@@ -64,13 +90,13 @@ Filters can transform release versions or tag messages (e.g., reject non-semver 
 
 ## Branch rules (classic)
 
-Rulesets can't restrict which branch a PR comes from. If the user wants that enforced, offer a small workflow that fails PRs into `main` unless they come from `release/` or `hotfix/`, and PRs into `develop` unless they come from `feature/`, `bugfix/`, `dependabot/`, or `main`. Example: [spanerr `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml). It's optional; most mistakes here are caught in review.
+Rulesets can't restrict which branch a PR comes from. If the user wants that enforced, offer the git-flow PR branch check workflow in [github-actions.md](github-actions.md). It's optional; most mistakes here are caught in review.
 
 Keep rulesets light so the release workflow doesn't require extra PRs; see [rulesets.md](rulesets.md).
 
 ## Document in the README
 
-Add a short contributor section: branching model, install command, init command (or note that `.gitflow` is shared), and any `git config` lines contributors must run.
+Add a short contributor section: branching model, install command, init command (or the `include.path` line if `.gitflow` is shared), any `git config` lines contributors must run, and that `update` rebases (push with `--force-with-lease`).
 
 ## Known issues
 
@@ -78,4 +104,4 @@ Add a short contributor section: branching model, install command, init command 
 
 ## Examples
 
-_To be added as we identify good example repos._
+- Shared `.gitflow` config and README contributor section: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

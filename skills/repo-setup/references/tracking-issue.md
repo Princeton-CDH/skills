@@ -35,11 +35,16 @@ Include only topics in the agreed plan; use the repo's existing labels if the us
 
 After each topic is verified:
 
-1. Comment with what changed, how it was verified, and the commit or PR.
+1. Comment with what changed, how it was verified, and the commit or PR. Describe the real state: if changes are only staged or uncommitted, say so.
 1. Check off that item by editing the body (`gh issue edit <n> --body-file`), preserving everything else in it.
 
 In the final summary, comment with remaining follow-ups that need a human. Never close the issue; the user decides when setup is done.
 
+## Deferred items
+
+If some steps depend on project code that isn't merged yet, add a "Deferred until <PR or branch> is merged" section to the body with unchecked items. When the skill is re-run later, start from that list.
+
 ## Example
 
 - [lifting-layers#4](https://github.com/Princeton-CDH/lifting-layers/issues/4)
+- [madad#8](https://github.com/Princeton-CDH/madad/issues/8), set up in [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

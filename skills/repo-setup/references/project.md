@@ -41,7 +41,7 @@ For projects with versioned releases, add a `CHANGELOG.md` if there's none (also
 - **Links:** one per version at the bottom of the file, pointing to the release tag, oldest first. Add the new version's link when adding its heading; it resolves once the tag is pushed. Use the repo's tag format (e.g., `1.0` vs `1.0.0`).
 - **Entries:** short and user-facing; link issues inline (`[#362](https://github.com/<owner>/<repo>/issues/362)`); group under `###` subheadings by area or type as the project grows.
 
-On an existing changelog, match its style rather than converting it unless asked. Example: [remarx](https://github.com/Princeton-CDH/remarx/blob/main/CHANGELOG.md). Skip this for GitHub flow projects without releases unless the user wants one. A PR check that reminds contributors to update it is in [github-actions.md](github-actions.md).
+On an existing changelog, match its style rather than converting it unless asked. Example: [remarx](https://github.com/Princeton-CDH/remarx/blob/main/CHANGELOG.md). Skip this for GitHub flow projects without releases unless the user wants one. Once a changelog exists, offer the PR check that reminds contributors to update it ([github-actions.md](github-actions.md)).
 
 ## marimo projects
 
