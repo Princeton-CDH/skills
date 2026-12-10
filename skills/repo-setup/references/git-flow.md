@@ -17,7 +17,7 @@ The choice also determines which branches get rulesets (see [rulesets.md](rulese
 
 ```sh
 brew install git-flow-next
-git flow version
+git flow version   # 2.0.0 or later for shared .gitflow config
 ```
 
 See the [installation docs](https://git-flow.sh/docs/installation/) for other platforms.
@@ -30,18 +30,19 @@ git flow init --preset=github --defaults    # lighter-weight
 git flow overview                           # show resulting config
 ```
 
-By default, config is written to the local `.git/config` only, so every contributor must repeat it. To share it, write it to a committed `.gitflow` file with `--file` and have each clone include it. git-flow-next has no `--shared` option.
+By default, config is written to the local `.git/config` only, so every contributor must repeat it. With `--shared` (**git-flow-next 2.0.0 or later**), `init` writes a committable `.gitflow` file at the repo root and copies it into local config. Contributors with a fresh clone are offered activation the first time they run `git flow`.
 
 ```sh
-git flow init --preset=classic --defaults --file=.gitflow
-git config --local include.path ../.gitflow   # each clone, once
+git flow version                                        # shared config needs >= 2.0.0
+git flow init --preset=classic --defaults --shared
+git flow config status                                  # local config matches .gitflow?
 ```
 
-Run the `include.path` line in the clone you're setting up (it's local only), and put it in the README for other contributors. Ask the user whether they want shared or per-clone config.
+If the installed version is older, tell the user and ask before upgrading (`brew upgrade git-flow-next`). Ask the user whether they want shared or per-clone config. With shared config, note the minimum version in the README.
 
 ## Team configuration (classic)
 
-Settings the team uses. Add them to `.gitflow` with `git config -f .gitflow ...` when shared, or run them as plain `git config` per clone:
+Settings the team uses. When shared, add them to `.gitflow` with `git config -f .gitflow ...` and then run `git flow config sync` to copy them into local config. Otherwise run them as plain `git config` in each clone:
 
 ```sh
 # fetch before release operations and before starting topic branches
@@ -96,7 +97,7 @@ Keep rulesets light so the release workflow doesn't require extra PRs; see [rule
 
 ## Document in the README
 
-Add a short contributor section: branching model, install command, init command (or the `include.path` line if `.gitflow` is shared), any `git config` lines contributors must run, and that `update` rebases (push with `--force-with-lease`).
+Add a short contributor section: branching model, install command, init command (or, if `.gitflow` is shared, the minimum version and that `git flow` offers to activate it on first run, or `git flow config sync` after it changes), any `git config` lines contributors must run, and that `update` rebases (push with `--force-with-lease`).
 
 ## Known issues
 
