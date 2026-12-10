@@ -2,7 +2,7 @@
 
 ## Inspect first
 
-List `.github/workflows/`. For each workflow note: triggers and path filters, job names (these become status check names for [rulesets](rulesets.md)), whether actions are pinned to SHAs, `permissions`, `concurrency`, and whether checks duplicate tool versions that pre-commit already defines.
+List `.github/workflows/`. For each workflow note: triggers and path filters, job names (these become status check names for [rulesets](rulesets.md); keep them short), whether actions are pinned to SHAs, `permissions`, `concurrency`, and whether checks duplicate tool versions that pre-commit already defines.
 
 ## Workflows to offer
 
@@ -85,7 +85,7 @@ Use `--mode run` instead of `--mode edit` if readers shouldn't see or edit code.
 
 ### git-flow PR branch check (classic git-flow)
 
-Rulesets can't restrict which branch a PR comes from. This workflow fails PRs into `main` unless they come from `release/` or `hotfix/`, and PRs into `develop` unless they come from `feature/`, `bugfix/`, `dependabot/`, or `main`. Copy and adapt [spanerr's `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml): it has no checkout, `permissions: {}`, and passes `github.head_ref` through `env`.
+Rulesets can't restrict which branch a PR comes from. This workflow fails PRs into `main` unless they come from `release/` or `hotfix/`, and PRs into `develop` unless they come from `feature/`, `bugfix/`, `dependabot/`, or `main`. Copy and adapt [spanerr's `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml): it has no checkout, `permissions: {}`, and passes `github.head_ref` through `env`. Give the job a short name (`name: gitflow-branches`) so it's easy to require in a ruleset.
 
 - **Pros:** catches PRs opened against the wrong base, or Dependabot PRs aimed at `main`, before review.
 - **Cons:** rejects any branch name outside the git-flow pattern (e.g., `fix-typo`, or branches made without git-flow), so contributors have to rename branches. Add any other prefixes the team uses.
@@ -117,7 +117,7 @@ Adjust the label name and changelog path if the repo uses different ones.
 Check whether CodeQL default setup is already enabled (`gh api repos/{owner}/{repo}/code-scanning/default-setup`). Offer two options:
 
 - **Default setup:** no workflow file; enabled in repo settings. Simplest. Enabling it is a remote change, so confirm first.
-- **Workflow file:** start from GitHub's current "CodeQL Advanced" template, saved as `.github/workflows/codeql.yml` with `name: CodeQL`. Remove the template's commented-out options and instructions, pin actions to SHAs, and set minimal `permissions`. Scan `actions` and `python` with `build-mode: none` in the language matrix. The workflow is versioned and reviewed with the repo, and covers workflow files too.
+- **Workflow file:** start from GitHub's current "CodeQL Advanced" template, saved as `.github/workflows/codeql.yml` with `name: CodeQL`. Remove the template's commented-out options and instructions, pin actions to SHAs, and set minimal `permissions`. Scan `actions` and `python` with `build-mode: none` in the language matrix, and name the job `codeql (${{ matrix.language }})` so the checks are `codeql (actions)` and `codeql (python)`. The workflow is versioned and reviewed with the repo, and covers workflow files too.
 
 Notes for the workflow option:
 
