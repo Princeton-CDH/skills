@@ -9,9 +9,9 @@ An agent skill that sets up a new Princeton-CDH repository or modernizes an exis
 The agent inspects the repo, reports what's in place, and then works through one topic at a time, proposing changes and waiting for your approval:
 
 1. **Branching model** — classic git-flow for software with versioned releases, GitHub flow for lighter-weight projects; installs and configures [git-flow-next](https://git-flow.sh)
-1. **Project setup** — `pyproject.toml`, `uv.lock`, `.python-version`, marimo config, README local development section
+1. **Project setup** — `pyproject.toml`, `uv.lock`, `.python-version`, marimo config, `CHANGELOG.md` for versioned releases, README local development section
 1. **Pre-commit hooks** — chooses from a menu of team hooks, pins them, and documents setup
-1. **GitHub Actions** — checks via pre-commit, unit tests with uv, marimo check and Pages publish, CodeQL; pinned, least-privilege workflows
+1. **GitHub Actions** — checks via pre-commit, unit tests with uv, changelog check, marimo check and Pages publish, CodeQL; pinned, least-privilege workflows
 1. **Dependabot** — grouped weekly updates for Actions and pre-commit hooks
 1. **GitHub rulesets** — light protection: no deleting or force-pushing `main` (and `develop` for git-flow); PRs and passing checks required only on `main`
 

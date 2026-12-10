@@ -81,6 +81,25 @@ gh api repos/{owner}/{repo}/pages --method POST -f build_type=workflow
 
 Use `--mode run` instead of `--mode edit` if readers shouldn't see or edit code.
 
+### Changelog check
+
+For repos with a changelog (usually classic git-flow), offer a check that fails PRs into `develop` or `main` unless they change the changelog or carry a `no changelog` label. Based on [changelog-check-action](https://github.com/tarides/changelog-check-action); copy and adapt [spanerr's `changelog.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/changelog.yml). Key parts:
+
+- Trigger on `pull_request` types `opened, synchronize, reopened, labeled, unlabeled` so adding the label re-runs it.
+- Checkout with `fetch-depth: 0`, then `git diff --exit-code "origin/${BASE_REF}" -- CHANGELOG.md`.
+- Pass `github.base_ref` and the label check through `env`, not inline in `run:` (zizmor flags template injection).
+
+**Don't make it a required check** in [rulesets](rulesets.md): Dependabot and post-release PRs would be blocked until someone adds the label. A failing, non-required check is a visible reminder without the friction.
+
+The workflow needs the `no changelog` label to exist. Creating it is a remote change, so confirm first, then create it only if missing:
+
+```sh
+gh label list --search "no changelog" --json name --jq '.[].name' | grep -qx "no changelog" \
+  || gh label create "no changelog" --color ededed --description "Changes not user-visible; skip the changelog check"
+```
+
+Adjust the label name and changelog path if the repo uses different ones.
+
 ### CodeQL
 
 Check whether CodeQL default setup is already enabled (`gh api repos/{owner}/{repo}/code-scanning/default-setup`). Default setup needs no workflow file and is the simplest option; enabling it is a remote change, so confirm first. Use an advanced workflow only if the repo needs custom configuration.
@@ -105,4 +124,4 @@ Run pre-commit (with `action-validator`/`zizmor` if configured). After pushing, 
 ## Examples
 
 - marimo check and Pages publish: [abcbooks](https://github.com/Princeton-CDH/abcbooks/tree/main/.github/workflows)
-- Python package unit tests (uv, version/resolution matrix, Codecov) and git-flow PR branch checks: [spanerr](https://github.com/Princeton-CDH/spanerr/tree/main/.github/workflows)
+- Python package unit tests (uv, version/resolution matrix, Codecov), changelog check, and git-flow PR branch checks: [spanerr](https://github.com/Princeton-CDH/spanerr/tree/main/.github/workflows)
