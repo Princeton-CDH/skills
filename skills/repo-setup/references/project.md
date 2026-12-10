@@ -23,6 +23,20 @@ Ask which Python version to pin; default to the latest version the dependencies 
 - Fill in `description`; `uv init` leaves a placeholder.
 - Add a `.gitignore` (at least `.venv/`, `__pycache__/`, `.ruff_cache/`, build/export output) and a `LICENSE` if missing; ask which license.
 
+## Changelog (versioned releases)
+
+For projects with versioned releases, add a `CHANGELOG.md` if there's none (also check for `CHANGELOG.rst` and `docs/changelog.rst`). Start with a heading for the upcoming version so contributors and the `release-prep` skill have a place to add entries:
+
+```markdown
+# Change & Version Information
+
+## 0.1.0
+
+- Initial release
+```
+
+Keep entries short and user-facing, grouped by area or type as the project grows. Example: [spanerr](https://github.com/Princeton-CDH/spanerr/blob/main/CHANGELOG.md). Skip this for GitHub flow projects without releases unless the user wants one. A PR check that reminds contributors to update it is in [github-actions.md](github-actions.md).
+
 ## marimo projects
 
 Add `marimo` as a dependency and configure it in `pyproject.toml`:
