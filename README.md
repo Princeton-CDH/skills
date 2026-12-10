@@ -5,6 +5,7 @@ This repository provides agentic skills related to Princeton CDH RSE team workfl
 ## Skills:
 
 - [release-prep](docs/release-prep.md): prepare a software package for a new release, following the first portion of our team software release checklist
+- [repo-setup](docs/repo-setup.md) (draft): set up a new repository or modernize an existing one — branching model, pre-commit hooks, GitHub Actions, Dependabot, and branch rulesets
 
 ## To use:
 
