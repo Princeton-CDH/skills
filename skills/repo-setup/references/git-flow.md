@@ -53,7 +53,12 @@ git config -f .gitflow gitflow.hotfix.start.fetch true
 # commit message when finish auto-updates develop from main
 git config -f .gitflow gitflow.release.finish.updatemessage "chore: sync %b from %p"
 git config -f .gitflow gitflow.hotfix.finish.updatemessage "chore: sync %b from %p"
+# keep the remote release/hotfix branch after finish, so its PR shows as merged
+git config -f .gitflow gitflow.release.finish.keepremote true
+git config -f .gitflow gitflow.hotfix.finish.keepremote true
 ```
+
+Without `keepremote`, `finish` deletes the remote branch before `main` is pushed, so GitHub closes the release PR instead of marking it merged. Delete the remote branch after pushing `main` (or let GitHub's "automatically delete head branches" setting do it).
 
 ## Updating topic branches
 
@@ -101,8 +106,8 @@ Add a short contributor section: branching model, install command, init command 
 
 ## Known issues
 
-- Finishing a release whose branch already exists on the remote may print `Failed to clean up base config` and delete the remote branch, closing its PR. Restore the branch and reopen the PR before pushing `main`.
+- If a release PR was closed because `finish` deleted its remote branch (no `keepremote`), push the branch again and reopen the PR before pushing `main`.
 
 ## Examples
 
-- Shared `.gitflow` config and README contributor section: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+- Shared `.gitflow` config with `keepremote`, and README contributor section: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

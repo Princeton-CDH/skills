@@ -29,11 +29,19 @@ If legacy branch protection exists, propose moving it to a ruleset rather than k
 
 ### Finishing releases
 
-`git flow release finish` merges into `main` locally, and the user then pushes `main` and the tag. If the push is rejected because `main` requires a PR, add repo admins (or a maintainers team) to the ruleset's bypass list so the merge of an approved release PR can be pushed. Ask the user which they prefer; don't add bypass actors without confirmation.
+`git flow release finish` merges into `main` locally, and the user then pushes `main` and the tag. Because `main` requires a PR, that push is rejected unless the user can bypass the ruleset. For classic git-flow, include a bypass for repository admins (or a maintainers team, if the user prefers) in the `main` ruleset, so an approved release or hotfix PR with passing checks can be finished locally and pushed:
+
+```json
+"bypass_actors": [
+  {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}
+]
+```
+
+`actor_id` 5 is the built-in admin role. GitHub's REST docs don't list role IDs, so confirm after creating the ruleset: `gh api repos/{owner}/{repo}/rulesets/{id} --jq .current_user_can_bypass` should be `always` for an admin, or check that the bypass list shows "Repository admin" in the UI. Explain the bypass when proposing the ruleset and get confirmation; it also lets admins push to `main` without a PR at any other time. With `keepremote` set (see [git-flow.md](git-flow.md)), GitHub then marks the release PR as merged.
 
 ## Required status checks
 
-A required check matches a **job name** (or the job's `name:` if set), not the workflow name or file. Only add checks that have run at least once and always run on PRs (no path filters). If a job is renamed or removed, the ruleset must be updated or PRs will wait forever.
+A required check matches a **job name** (or the job's `name:` if set), not the workflow name or file. Give jobs short, stable `name:` values (e.g., `pre-commit`, `gitflow-branches`, `codeql (python)`) before requiring them; long descriptive names are hard to pick out in the ruleset UI, and renaming a job later means updating the ruleset. Only add checks that have run at least once and always run on PRs (no path filters). If a job is renamed or removed, the ruleset must be updated or PRs will wait forever.
 
 Because a check has to have run before it can be required, do this in order:
 
@@ -87,4 +95,4 @@ Use `--method PUT` on `rulesets/{id}` to update. Confirm the result with `gh api
 
 ## Examples
 
-_To be added as we identify good example repos._
+- `main` with admin bypass and four required checks, `develop` with deletion and force-push protection only: [madad#8](https://github.com/Princeton-CDH/madad/issues/8)
