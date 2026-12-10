@@ -29,6 +29,36 @@ Offer hooks that match the repo's files; don't add everything.
 | [zizmor](https://github.com/zizmorcore/zizmor-pre-commit) | Has GitHub workflows | Security static analysis for workflows |
 | [skill-validator](https://github.com/agent-ecosystem/skill-validator) | Agent skills repos | `args: [check, --strict, skills/]` |
 
+### Ruff rules
+
+Ruff's defaults (`E4`, `E7`, `E9`, `F`) are minimal. Offer extended rules in `pyproject.toml`, keeping only those that fit the repo:
+
+```toml
+[tool.ruff.lint]
+extend-select = [
+    "B",    # flake8-bugbear: likely bugs
+    "C4",   # flake8-comprehensions
+    "I",    # isort: import sorting
+    "PERF", # perflint: performance anti-patterns
+    "PTH",  # flake8-use-pathlib
+    "RUF",  # ruff-specific rules
+    "SIM",  # flake8-simplify
+    "UP",   # pyupgrade: modern syntax for the target Python
+]
+```
+
+Optional, by stack (check imports and dependencies; a rule set for an unused library does nothing):
+
+| Rules | Add when |
+|---|---|
+| `DJ` (flake8-django) | Django apps: e.g., missing `__str__`, `null=True` on text fields |
+| `NPY` (numpy-specific) | Code imports numpy directly |
+| `PD` (pandas-vet) | Code uses pandas. Ruff has no polars rules. |
+
+On an existing repo, run `ruff check --statistics` with the proposed rules first and show the counts. Many findings are auto-fixable (`--fix`), but put those fixes in a separate commit from the config change, and ask before using `--unsafe-fixes`. For marimo notebooks, add per-file ignores for `B018` and `PLR1711` if those rules are enabled (see [project.md](project.md)).
+
+### Other notes
+
 For Django or marimo projects, Ruff covers Python formatting; don't add separate tools unless the repo already uses them. For marimo notebooks, add a local hook that runs marimo's own checks:
 
 ```yaml
