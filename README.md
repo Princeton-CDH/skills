@@ -26,6 +26,12 @@ uv tool install pre-commit --with pre-commit-uv
 pre-commit install
 ```
 
+### Branching
+
+This repo uses GitHub flow: create `feature/` branches from `main` and merge them with pull requests. Shared [git-flow-next](https://git-flow.sh) config (version 2.0 or later) is saved in `.gitflow`, and `git flow` offers to activate it the first time you run it. Use `git flow feature start <name>` to create a branch.
+
+`git flow feature update` **rebases** your branch onto `main`. If you've already pushed the branch, push again with `git push --force-with-lease`.
+
 ### Testing a skill
 
 To try a skill from a branch, check out the branch and link the skill folder into your agent's skills folder. Edits and `git pull` take effect without reinstalling:
