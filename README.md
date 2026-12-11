@@ -17,14 +17,21 @@ gh skill install princeton-cdh/skills
 
 ## Contributor Setup:
 
-[Install uv](https://docs.astral.sh/uv/getting-started/installation) if you don't already have it.
+[Install uv](https://docs.astral.sh/uv/getting-started/installation) and [git-flow-next](https://git-flow.sh) (version 2.0 or later) if you don't already have them.
 
-Install `pre-commit` with `uv`, then install configured pre-commit hooks:
+Install `pre-commit` with `uv` and install the configured hooks, then load the shared git-flow config:
 
 ```sh
 uv tool install pre-commit --with pre-commit-uv
 pre-commit install
+git flow config sync
 ```
+
+### Branching
+
+This repo uses GitHub flow: create `feature/` branches from `main` and merge them with pull requests. Shared git-flow config is saved in `.gitflow`; if it changes, run `git flow config sync` again (`git flow config status` checks whether you're up to date). Use `git flow feature start <name>` to create a branch.
+
+To bring your branch up to date, pull `main` first, then run `git flow feature update`. This **rebases** your branch onto `main`. If there are conflicts, resolve them and run `git flow feature update --continue` (or `--abort` to undo). If you've already pushed the branch, push again with `git push --force-with-lease`.
 
 ### Testing a skill
 

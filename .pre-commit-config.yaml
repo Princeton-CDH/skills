@@ -1,7 +1,19 @@
 repos:
+  # general file checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: trailing-whitespace
+  # spell checking
+  - repo: https://github.com/codespell-project/codespell
+    rev: 57b21406f092110c18776e39b0bda50d37c945c8 # frozen: v2.4.3
+    hooks:
+      - id: codespell
   # validate agentic skills against the spec
   - repo: https://github.com/agent-ecosystem/skill-validator
-    rev: v1.6.2
+    rev: 14e201b75909f123bf04a950997d856efc044bdd # frozen: v1.8.0
     hooks:
       - id: skill-validator
         args: [check, --strict, skills/]
@@ -15,3 +27,13 @@ repos:
         additional_dependencies:
           - mdformat-pyproject # support configuration in pyproject.toml
           - mdformat-frontmatter # support GitHub front-matter
+  # validate GitHub Actions workflow syntax
+  - repo: https://github.com/mpalmer/action-validator
+    rev: 76a805bbfcba3506d6cdb4bba1810ab504e0d72b # frozen: v0.9.0
+    hooks:
+      - id: action-validator
+  # security static analysis for GitHub Actions workflows
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
+    hooks:
+      - id: zizmor
