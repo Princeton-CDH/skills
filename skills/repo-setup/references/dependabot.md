@@ -58,17 +58,23 @@ See the [options reference](https://docs.github.com/en/code-security/reference/s
 
 ## Security updates, alerts, and secret scanning
 
-Security updates (PRs that fix alerted vulnerabilities) and secret scanning are repository settings. These are remote changes: show the command and get explicit confirmation, or leave them as a follow-up for the user. With approval, turn them on through the API:
+Security updates (PRs that fix alerted vulnerabilities) and secret scanning are repository settings. These are remote changes: show the command and get explicit confirmation, or leave them as a follow-up for the user.
 
-```sh
-gh api -X PATCH repos/{owner}/{repo} --input - <<'EOF'
+Include only the settings that the inspect command shows as off. For example, if secret scanning is already on, send only `dependabot_security_updates`. Write the payload to a file in the session temp folder so the command works in any shell (no heredocs):
+
+```json
 {"security_and_analysis": {
   "dependabot_security_updates": {"status": "enabled"},
   "secret_scanning": {"status": "enabled"},
   "secret_scanning_push_protection": {"status": "enabled"}
 }}
-EOF
 ```
+
+```sh
+gh api -X PATCH repos/{owner}/{repo} --input <tmpdir>/security.json
+```
+
+A short payload can also be piped: `echo '<json>' | gh api -X PATCH repos/{owner}/{repo} --input -`.
 
 Dependabot alerts must be on for security updates (`gh api -X PUT repos/{owner}/{repo}/vulnerability-alerts`). Secret scanning finds committed credentials; push protection blocks pushes that contain them. Both are free for public repos. Re-run the inspect command to confirm.
 

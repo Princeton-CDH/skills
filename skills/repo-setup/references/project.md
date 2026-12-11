@@ -23,6 +23,16 @@ Ask which Python version to pin; default to the latest version the dependencies 
 - Fill in `description`; `uv init` leaves a placeholder.
 - Add a `.gitignore` (at least `.venv/`, `__pycache__/`, `.ruff_cache/`, build/export output) and a `LICENSE` if missing; ask which license.
 
+## Non-Python repos (docs, skills, data)
+
+For repos without Python code:
+
+- Skip uv, `uv.lock`, and `.python-version`.
+- Add a minimal `.gitignore` (e.g., `.DS_Store`, editor files, any build output).
+- Add a `pyproject.toml` only if a tool needs config there (e.g., mdformat options via `mdformat-pyproject`); keep it to the `[tool.*]` sections.
+- Skip the changelog when there are no releases.
+- README: describe how to contribute and run checks (pre-commit) rather than a Python dev setup.
+
 ## Changelog (versioned releases)
 
 For projects with versioned releases, add a `CHANGELOG.md` if there's none (also check for `CHANGELOG.rst` and `docs/changelog.rst`). Start with a heading for the upcoming version so contributors and the `release-prep` skill have a place to add entries:

@@ -8,7 +8,7 @@ Optional: a GitHub issue that records the setup plan and progress. Offer it afte
 gh issue list --state open --search "setup in:title"
 ```
 
-If the user mentions an issue or one clearly matches, use it as the plan's starting point and don't create a duplicate. Treat its checklist as the user's intent; propose additions rather than rewriting it.
+This search is broad (it also matches issues *about* setup tooling, for example). Show any matches and ask the user to confirm which, if any, is the setup plan. If the user names an issue or confirms a match, use it as the plan's starting point and don't create a duplicate. Treat its checklist as the user's intent; propose additions rather than rewriting it.
 
 ## Create
 
