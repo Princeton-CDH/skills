@@ -40,6 +40,61 @@ git flow config status                                  # local config matches .
 
 If the installed version is older, tell the user and ask before upgrading (`brew upgrade git-flow-next`). Ask the user whether they want shared or per-clone config. With shared config, note the minimum version in the README.
 
+## Stale local config
+
+During the inventory, compare local git-flow config with the branches that actually exist. For example, local config may name `develop` and `release/` (classic, or left over from git-flow-avh) when the repo has no `develop` branch and uses GitHub flow. Local config only affects this clone, so offer to clean it up before running `init`:
+
+```sh
+git config --get-regexp '^gitflow\.'        # show what's there
+git config --remove-section gitflow.branch  # repeat for each stale section, e.g. gitflow.prefix
+```
+
+## GitHub flow
+
+`git flow init --preset=github --defaults --shared` writes a `.gitflow` like this (git-flow-next 2.x):
+
+```ini
+[gitflow]
+	version = 1.0
+	initialized = true
+[gitflow "branch.main"]
+	type = base
+	upstreamStrategy = none
+	downstreamStrategy = none
+	autoUpdate = false
+	tag = false
+[gitflow "branch.feature"]
+	type = topic
+	parent = main
+	startPoint = main
+	upstreamStrategy = merge
+	downstreamStrategy = rebase
+	prefix = feature/
+	autoUpdate = false
+	tag = false
+	worktree = false
+```
+
+Only `main` and `feature/` exist; there's no `develop`, release, or hotfix branch, and features are merged by PR on GitHub rather than with `git flow feature finish`. The one team setting that applies:
+
+```sh
+git config -f .gitflow gitflow.feature.start.fetch true
+git flow config sync
+```
+
+README snippet:
+
+```markdown
+## Contributing
+
+This repository uses [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow): branch from `main`, open a pull request, and merge once checks pass and it's reviewed.
+
+Optionally, use [git-flow-next](https://git-flow.sh) (2.0.0 or later) with the shared `.gitflow` config; `git flow` offers to activate it the first time you run it:
+
+    git flow feature start <name>
+    git flow feature update   # rebases onto main; push with --force-with-lease
+```
+
 ## Team configuration (classic)
 
 Settings the team uses. When shared, add them to `.gitflow` with `git config -f .gitflow ...` and then run `git flow config sync` to copy them into local config. Otherwise run them as plain `git config` in each clone:

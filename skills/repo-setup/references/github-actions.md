@@ -132,6 +132,10 @@ Notes for the workflow option:
 - **Avoid path filters on workflows that provide required checks**; a skipped required check stays pending and blocks merging.
 - Run [zizmor](https://github.com/zizmorcore/zizmor) (via pre-commit) to catch common workflow security issues.
 
+### Workflow-linting hooks
+
+Add `action-validator` and `zizmor` to `.pre-commit-config.yaml` in this topic (see the hook menu in [pre-commit.md](pre-commit.md)), **after** hardening existing workflows, so the hooks pass and the topic can be committed on its own. Order: harden workflows (pin SHAs, `permissions`, `persist-credentials: false`), add the hooks, freeze them, run pre-commit.
+
 ## Writing tips
 
 - Job-level `if:` can omit `${{ }}` except when the expression starts with `!`.

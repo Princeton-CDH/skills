@@ -37,6 +37,10 @@ If legacy branch protection exists, propose moving it to a ruleset rather than k
 ]
 ```
 
+### Bypass on GitHub flow
+
+GitHub doesn't let you approve your own PR. On GitHub flow with 1 required approval and no bypass, a **solo maintainer can't merge anything**. If the repo has one active maintainer (check recent PR authors and reviewers, or ask), raise this explicitly and offer the same admin bypass, used only to merge your own PRs once checks pass. Alternatively set `required_approving_review_count` to 0, which keeps the PR and status-check requirements.
+
 `actor_id` 5 is the built-in admin role. GitHub's REST docs don't list role IDs, so confirm after creating the ruleset: `gh api repos/{owner}/{repo}/rulesets/{id} --jq .current_user_can_bypass` should be `always` for an admin, or check that the bypass list shows "Repository admin" in the UI. Explain the bypass when proposing the ruleset and get confirmation; it also lets admins push to `main` without a PR at any other time. With `keepremote` set (see [git-flow.md](git-flow.md)), GitHub then marks the release PR as merged.
 
 ## Required status checks
@@ -83,11 +87,23 @@ For `main`:
 
 For `develop` (classic git-flow), a second ruleset with only `deletion` and `non_fast_forward`, targeting `refs/heads/develop`.
 
+Write the payload to a file in the session temp folder so the command works in any shell (no heredocs), then:
+
 ```sh
-gh api repos/{owner}/{repo}/rulesets --method POST --input ruleset.json
+gh api repos/{owner}/{repo}/rulesets --method POST --input <tmpdir>/ruleset.json
 ```
 
-Use `--method PUT` on `rulesets/{id}` to update. Confirm the result with `gh api` or in the UI (Settings → Rules → Rulesets).
+### Updating an existing ruleset
+
+`PUT rulesets/{id}` **replaces the whole ruleset**: any rule or condition missing from the payload is dropped (e.g., a `code_quality` rule added in the UI). Don't start from the template above. Fetch the current ruleset, edit that, and show the diff before sending:
+
+```sh
+gh api repos/{owner}/{repo}/rulesets/{id} --jq '{name, target, enforcement, conditions, rules, bypass_actors}' > <tmpdir>/ruleset.json
+# edit <tmpdir>/ruleset.json
+gh api repos/{owner}/{repo}/rulesets/{id} --method PUT --input <tmpdir>/ruleset.json
+```
+
+Confirm the result with `gh api` or in the UI (Settings → Rules → Rulesets).
 
 ## Related repository settings
 

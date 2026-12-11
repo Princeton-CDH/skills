@@ -29,9 +29,11 @@ Offer hooks that match the repo's files; don't add everything.
 | [codespell](https://github.com/codespell-project/codespell) | Most repos | Spell checking; add generated file types to `exclude_types` if needed |
 | [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) | Most repos | `check-merge-conflict`, `check-toml`, `check-yaml`, `trailing-whitespace` (exclude files as needed), `name-tests-test` (with `--pytest-test-first` for `test_*.py`) |
 | [uv-pre-commit](https://github.com/astral-sh/uv-pre-commit) (`uv-lock`) | Has `uv.lock` | Keeps the lockfile in sync with `pyproject.toml` |
-| [action-validator](https://github.com/mpalmer/action-validator) | Has GitHub workflows | Validates workflow syntax |
-| [zizmor](https://github.com/zizmorcore/zizmor-pre-commit) | Has GitHub workflows | Security static analysis for workflows |
+| [action-validator](https://github.com/mpalmer/action-validator) | Has GitHub workflows | Validates workflow syntax; add in the GitHub Actions topic (see below) |
+| [zizmor](https://github.com/zizmorcore/zizmor-pre-commit) | Has GitHub workflows | Security static analysis for workflows; add in the GitHub Actions topic (see below) |
 | [skill-validator](https://github.com/agent-ecosystem/skill-validator) | Agent skills repos | `args: [check, --strict, skills/]` |
+
+**Workflow-linting hooks** (`action-validator`, `zizmor`): add these as part of the [GitHub Actions](github-actions.md) topic, together with workflow hardening. Added here, zizmor fails on existing unhardened workflows (unpinned actions, missing `permissions`), and the pre-commit topic can't be committed on its own.
 
 ### Ruff rules
 
@@ -103,6 +105,8 @@ pre-commit autoupdate --freeze
 ```
 
 This writes `rev: <sha>  # frozen: v1.2.3`. Dependabot can then keep frozen hooks updated and supports a cooldown (see [dependabot.md](dependabot.md)); `pre-commit autoupdate` itself has none.
+
+`--freeze` also updates each hook to its latest release. When moving an existing hook from a tag to a frozen SHA, say whether its version changed (e.g., skill-validator v1.6.2 → v1.8.0), since a newer version may be stricter and flag new issues. Note it in the PR's "what reviewers should check" list.
 
 ## Verify
 

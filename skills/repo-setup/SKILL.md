@@ -16,7 +16,7 @@ Helps set up a new Princeton-CDH repository or make an existing one more robust 
 | 1 | Branching model (git-flow or GitHub flow) | [references/git-flow.md](references/git-flow.md) |
 | 2 | Project setup (uv, Python version, README) | [references/project.md](references/project.md) |
 | 3 | Pre-commit hooks | [references/pre-commit.md](references/pre-commit.md) |
-| 4 | GitHub Actions | [references/github-actions.md](references/github-actions.md) |
+| 4 | GitHub Actions (including workflow-linting hooks) | [references/github-actions.md](references/github-actions.md) |
 | 5 | Dependabot | [references/dependabot.md](references/dependabot.md) |
 | 6 | GitHub rulesets | [references/rulesets.md](references/rulesets.md) |
 
@@ -38,7 +38,7 @@ Read only the reference for the topic you're working on. Rulesets come last beca
 
    - project type: package, Django app, marimo notebooks, Ansible, docs/data, other; `pyproject.toml`, `uv.lock`, `.python-version`, `manage.py`, `package.json`
 
-   - branches (`main`, `develop`), git-flow config (`git config --get-regexp '^gitflow\.'`, `.gitflow`)
+   - branches (`main`, `develop`), git-flow config (`git config --get-regexp '^gitflow\.'`, `.gitflow`); flag local config that doesn't match the branches that exist (see "Stale local config" in [references/git-flow.md](references/git-flow.md))
 
    - `.pre-commit-config.yaml`, `.github/workflows/`, `.github/dependabot.yml`, `CODEOWNERS`
 
@@ -46,7 +46,7 @@ Read only the reference for the topic you're working on. Rulesets come last beca
 
    - remote: `gh api repos/{owner}/{repo}/rulesets` (if `gh` is usable)
 
-   - open setup issues (`gh issue list --search "setup in:title"`), or one the user names
+   - open setup issues (`gh issue list --search "setup in:title"`), or one the user names; the search is broad, so confirm with the user before treating a match as the plan
 
    - current branch and whether it starts from up-to-date `develop` (or `main`); see "Starting the setup branch" in [references/git-flow.md](references/git-flow.md)
 
@@ -60,11 +60,27 @@ Read only the reference for the topic you're working on. Rulesets come last beca
 
 1. **Tracking issue (optional).** If a setup issue exists, use it as the plan. Otherwise offer to create one; see [references/tracking-issue.md](references/tracking-issue.md).
 
-1. **For each topic:** read its reference, propose a plan, apply approved changes, verify (run the hooks, validate workflow files, show diffs), update the tracking issue if there is one, then move on or stop when the user wants.
+1. **For each topic:** read its reference, propose a plan, apply approved changes, verify (run the hooks, validate workflow files, show diffs), and update the tracking issue if there is one. Then **stop and wait** for the user to review and commit before starting the next topic; don't batch several topics into one approval unless the user asks. Each topic should leave the repo in a state where hooks pass, so it can be committed on its own.
+
+   For review, run `git add -N <new files>` so new files show up in `git diff`, and remind the user to stage them fully (`git add`) before committing.
 
 1. **Document** contributor-facing setup in the README (install steps, branching model, how to run checks) as part of the relevant topic, not as a separate pass.
 
-1. **Finish** with a summary: changed, verified, skipped (with reason), deferred, and follow-ups that need a human (e.g., settings only available in the GitHub UI, rulesets to add once CI has run, Dependabot version updates starting only once its config reaches `main`).
+1. **Finish.** First check the final state: `gh pr checks <n>`, `gh pr view <n> --json mergeable,mergeStateStatus`, the remote settings changed (e.g., `security_and_analysis`), and the rulesets' current rules. Then summarize: changed, verified, skipped (with reason), deferred, and follow-ups that need a human (e.g., settings only available in the GitHub UI, rulesets to add once CI has run, Dependabot version updates starting only once its config reaches `main`).
+
+   Offer PR description text with these sections:
+
+   ```markdown
+   ## Summary
+   - <one line per change, e.g., "Add pre-commit check workflow (`pre-commit` job)">
+
+   ## Repository settings changed outside this diff
+   - <e.g., "Enabled Dependabot security updates", "Created ruleset 'Protect main' (admin bypass, requires `pre-commit`)">
+
+   ## What reviewers should check
+   - [ ] <e.g., "Hook version bumps (skill-validator v1.6.2 → v1.8.0) may be stricter">
+   - [ ] <e.g., "Ruleset bypass and required checks match the team's expectations">
+   ```
 
 ## Related skills
 
