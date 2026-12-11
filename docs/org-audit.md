@@ -10,13 +10,36 @@ Plan for maintainer scripts that report on repository setup across the Princeton
 
 ## Design
 
-A single Python command with subcommands, run with uv and no `pyproject.toml` needed ([inline script metadata](https://docs.astral.sh/uv/guides/scripts/#declaring-script-dependencies)):
+A single Python command with subcommands. Dependencies go in a minimal `pyproject.toml` at the repo root. It has no `[build-system]`, so it isn't an installable package; uv treats it as a virtual project and installs only the dependencies:
+
+```toml
+[project]
+name = "cdh-skills"
+version = "0"
+requires-python = ">=3.11"
+dependencies = ["pyyaml"]
+```
+
+uv is recommended, since our other projects use it, but optional. Commit `uv.lock` so uv installs are reproducible:
+
+```sh
+# uv (recommended)
+uv sync
+
+# pip (older pip can't install dependencies only from pyproject.toml, so name them)
+python -m venv .venv && source .venv/bin/activate
+pip install pyyaml
+```
+
+Scripts start with `#!/usr/bin/env python3`, are committed executable, and use no inline script metadata, so any of these work:
 
 ```sh
 uv run scripts/org_audit.py precommit Princeton-CDH -o precommit.csv
-uv run scripts/org_audit.py workflows Princeton-CDH
-uv run scripts/org_audit.py summary Princeton-CDH      # one row per repo
+python scripts/org_audit.py workflows Princeton-CDH    # venv active
+./scripts/org_audit.py summary Princeton-CDH           # venv active; one row per repo
 ```
+
+Keep dependencies to the standard library plus PyYAML where possible, so the pip instructions stay a one-liner. If the tool grows or should be installable from git (`pipx`/`uv tool install`), switch to a real package with a `[build-system]` and an `org-audit` entry point.
 
 Why Python rather than Bash: the checks parse YAML (`.pre-commit-config.yaml`, workflows, `dependabot.yml`) as well as API JSON, and share logic that would otherwise be duplicated across scripts.
 
@@ -42,6 +65,7 @@ Follow the existing scripts in `cdh-ansible` ([PR #578](https://github.com/Princ
 
 ## When built
 
+- Add the minimal `pyproject.toml`; add `.venv/` to `.gitignore` and commit `uv.lock`
 - Add Ruff to this repo's pre-commit config
 - Document usage in the README
 - Decide separately whether to move the `cdh-ansible` scan scripts here
