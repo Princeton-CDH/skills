@@ -50,3 +50,7 @@ The skill-creator workflow continues with test prompts, eval runs against a no-s
 
 - More example repos (started: abcbooks, spanerr)
 - Org-wide audit tooling to inform the skill's defaults; see [org-audit.md](org-audit.md)
+
+## Possible refinements
+
+- **Tag protection ruleset** for repos that publish releases (`gh skill publish` warns when there is none): block deleting or moving `v*` tags so pinned installs stay stable. Not adopted yet, because fixing mistaken tags does happen; an admin bypass would keep that possible. Undecided whether to offer it as an opt-in.
