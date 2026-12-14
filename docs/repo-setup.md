@@ -29,6 +29,18 @@ Each topic has a reference page you can read directly as team documentation:
 - [rulesets.md](../skills/repo-setup/references/rulesets.md)
 - [tracking-issue.md](../skills/repo-setup/references/tracking-issue.md)
 
+## Examples
+
+Repos set up this way, by topic:
+
+- **Branching model:** shared `.gitflow` with `keepremote`, README contributor section: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+- **Project setup:** marimo notebook: [abcbooks](https://github.com/Princeton-CDH/abcbooks); Python package: [spanerr](https://github.com/Princeton-CDH/spanerr); changelog style: [remarx](https://github.com/Princeton-CDH/remarx/blob/main/CHANGELOG.md)
+- **Pre-commit:** full hook menu, frozen, with marimo and zizmor: [abcbooks](https://github.com/Princeton-CDH/abcbooks/blob/main/.pre-commit-config.yaml); Django app with vendored exclude and Ruff `DJ` rules: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+- **GitHub Actions:** marimo check and Pages publish: [abcbooks](https://github.com/Princeton-CDH/abcbooks/tree/main/.github/workflows); pre-commit check, CodeQL, git-flow branch check (Django): [madad#9](https://github.com/Princeton-CDH/madad/pull/9); unit tests (uv, matrix, Codecov), changelog check, branch check: [spanerr](https://github.com/Princeton-CDH/spanerr/tree/main/.github/workflows)
+- **Dependabot:** Actions, pre-commit, uv with cooldown, targeting `develop`: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+- **Rulesets:** `main` with admin bypass and four required checks, `develop` with deletion/force-push only: [madad#8](https://github.com/Princeton-CDH/madad/issues/8)
+- **Tracking issue:** [lifting-layers#4](https://github.com/Princeton-CDH/lifting-layers/issues/4); [madad#8](https://github.com/Princeton-CDH/madad/issues/8), set up in [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+
 ## What it doesn't do
 
 - Change GitHub settings or create issues and comments without separate, explicit confirmation

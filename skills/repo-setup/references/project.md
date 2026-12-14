@@ -47,7 +47,7 @@ If none exists (check `CHANGELOG.md`, `CHANGELOG.rst`, `docs/changelog.rst`), ad
 - One link per version at the bottom, oldest first, using the repo's tag format.
 - Entries: short, user-facing, issues linked inline; group under `###` as the project grows.
 
-Match an existing changelog's style. Example: [remarx](https://github.com/Princeton-CDH/remarx/blob/main/CHANGELOG.md). Once a changelog exists, offer the changelog check in [github-actions.md](github-actions.md).
+Match an existing changelog's style. Once a changelog exists, offer the changelog check in [github-actions.md](github-actions.md).
 
 ## marimo projects
 
@@ -74,8 +74,3 @@ line_length = 88       # match Ruff's default
 ## README
 
 "Local development" section: install uv, `uv sync`, how to run (e.g., `uv run marimo edit notebook.py`), and pre-commit setup from [pre-commit.md](pre-commit.md).
-
-## Examples
-
-- marimo notebook: [abcbooks](https://github.com/Princeton-CDH/abcbooks)
-- Python package: [spanerr](https://github.com/Princeton-CDH/spanerr)

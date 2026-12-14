@@ -58,7 +58,7 @@ On an existing repo, run `ruff check --statistics` with the proposed rules and s
 
 ### yamlfmt config
 
-`yamlfmt.yml` (team config, from [piffle](https://github.com/Princeton-CDH/piffle/blob/main/yamlfmt.yml)):
+`yamlfmt.yml` (team config, from [piffle](https://github.com/Princeton-CDH/piffle/blob/8c9a4a9072060d44056eb3c2aab602f3dd592f56/yamlfmt.yml)):
 
 ```yaml
 formatter:
@@ -98,8 +98,3 @@ pre-commit run --all-files
 Run it twice: formatters change newly added files (including the config itself) on the first run. Stage the changes; the second run should pass.
 
 If a new formatter touches many files, offer a separate commit, optionally listed in `.git-blame-ignore-revs`.
-
-## Examples
-
-- Full hook menu, frozen, with marimo and zizmor: [abcbooks](https://github.com/Princeton-CDH/abcbooks/blob/main/.pre-commit-config.yaml)
-- Django app with vendored exclude and `DJ` rules: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

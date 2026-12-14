@@ -84,7 +84,7 @@ On GitHub flow there's no `develop`, release, or hotfix; features merge by PR on
 
 ## Optional extras (offer only if asked)
 
-- [Hooks](https://github.com/gittower/git-flow-next/blob/main/docs/gitflow-hooks.7.md) (`{pre,post}-flow-{type}-{action}`, versioned via `git config gitflow.path.hooks gitflow-hooks`). Team examples: `pre-flow-release-start` aborts unless `main`/`develop` match the remote and the tree is clean; `post-flow-release-finish` creates a `feature/post-release-update` branch (only needed if `develop` requires PRs).
+- [Hooks](https://github.com/gittower/git-flow-next/blob/d29ac3788a059909ed10b95e4c97e3db477c7f17/docs/gitflow-hooks.7.md) (`{pre,post}-flow-{type}-{action}`, versioned via `git config gitflow.path.hooks gitflow-hooks`). Team examples: `pre-flow-release-start` aborts unless `main`/`develop` match the remote and the tree is clean; `post-flow-release-finish` creates a `feature/post-release-update` branch (only needed if `develop` requires PRs).
 - Filters on release versions or tag messages.
 - Enforcing PR source branches: see the git-flow PR branch check in [github-actions.md](github-actions.md).
 
@@ -104,7 +104,3 @@ Optionally, use [git-flow-next](https://git-flow.sh) (2.0.0 or later) with the s
 ```
 
 Classic: same idea, plus install/init (or minimum version and `git flow config sync` if shared), any `git config` lines contributors must run, and that `update` rebases.
-
-## Examples
-
-- Shared `.gitflow` with `keepremote`, README contributor section: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

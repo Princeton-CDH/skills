@@ -79,13 +79,13 @@ If pre-commit already runs Ruff, run pre-commit instead.
 
 ### git-flow PR branch check (classic only, optional)
 
-Rulesets can't restrict a PR's source branch. This fails PRs into `main` unless from `release/`/`hotfix/`, and into `develop` unless from `feature/`, `bugfix/`, `dependabot/`, or `main`. Copy and adapt [spanerr's `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml) (no checkout, `permissions: {}`, `github.head_ref` via `env`). Job name: `gitflow-branches`.
+Rulesets can't restrict a PR's source branch. This fails PRs into `main` unless from `release/`/`hotfix/`, and into `develop` unless from `feature/`, `bugfix/`, `dependabot/`, or `main`. Copy and adapt [spanerr's `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/dcc3de798becb710cbde9d2f3e23183170cbf6c8/.github/workflows/pr-check.yml) (no checkout, `permissions: {}`, `github.head_ref` via `env`). Job name: `gitflow-branches`.
 
 Tradeoff: catches wrong-base PRs, but rejects other branch names (add prefixes the team uses). Blocks merging only if required in a ruleset. Keep it separate from the changelog check.
 
 ### Changelog check
 
-Only once a changelog exists. Fails PRs into `develop`/`main` unless the changelog changed or the PR has a `no changelog` label. Copy and adapt [spanerr's `changelog.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/changelog.yml):
+Only once a changelog exists. Fails PRs into `develop`/`main` unless the changelog changed or the PR has a `no changelog` label. Copy and adapt [spanerr's `changelog.yml`](https://github.com/Princeton-CDH/spanerr/blob/dcc3de798becb710cbde9d2f3e23183170cbf6c8/.github/workflows/changelog.yml):
 
 - Trigger on `pull_request` types `opened, synchronize, reopened, labeled, unlabeled`.
 - Checkout with `fetch-depth: 0`; `git diff --exit-code "origin/${BASE_REF}" -- CHANGELOG.md`.
@@ -124,9 +124,3 @@ Add `action-validator` and `zizmor` to `.pre-commit-config.yaml` in this topic, 
 Run pre-commit. After pushing: `gh run list`, `gh run view`. If no checks appear on a PR, check for merge conflicts (`gh pr view <n> --json mergeable,mergeStateStatus`); `pull_request` workflows don't run on unmergeable PRs.
 
 Tips: job-level `if:` can omit `${{ }}` unless it starts with `!`. References: [contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts), [event payloads](https://docs.github.com/en/webhooks/webhook-events-and-payloads).
-
-## Examples
-
-- marimo check and Pages publish: [abcbooks](https://github.com/Princeton-CDH/abcbooks/tree/main/.github/workflows)
-- Pre-commit check, CodeQL, git-flow branch check (Django): [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
-- Unit tests (uv, matrix, Codecov), changelog check, branch check: [spanerr](https://github.com/Princeton-CDH/spanerr/tree/main/.github/workflows)

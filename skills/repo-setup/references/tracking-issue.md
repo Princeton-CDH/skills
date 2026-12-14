@@ -41,8 +41,3 @@ At the end, comment with human follow-ups. Never close the issue.
 ## Deferred items
 
 If steps depend on unmerged code, add a "Deferred until <PR or branch> is merged" section with unchecked items. On a later run, start from that list.
-
-## Examples
-
-- [lifting-layers#4](https://github.com/Princeton-CDH/lifting-layers/issues/4)
-- [madad#8](https://github.com/Princeton-CDH/madad/issues/8), set up in [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

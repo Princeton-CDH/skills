@@ -99,7 +99,3 @@ gh api repos/{owner}/{repo}/rulesets/{id} --method PUT --input <tmpdir>/ruleset.
 ## Related setting
 
 Once workflows are SHA-pinned, offer "Require actions pinned to full-length SHAs" (Settings → Actions → General; UI only).
-
-## Examples
-
-- `main` with admin bypass and four required checks, `develop` with deletion/force-push only: [madad#8](https://github.com/Princeton-CDH/madad/issues/8)

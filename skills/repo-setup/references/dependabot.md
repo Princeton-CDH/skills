@@ -73,7 +73,3 @@ gh api -X PATCH repos/{owner}/{repo} --input <tmpdir>/security.json
 ```
 
 Re-run the inspect commands to confirm. Optional: group security updates (Settings → Advanced Security); [auto-triage rules](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-dependabot-auto-triage-rules) for noisy alerts.
-
-## Examples
-
-- Actions, pre-commit, uv with cooldown, targeting `develop`: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

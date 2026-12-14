@@ -36,6 +36,8 @@ Do them in this order; later topics depend on earlier ones. Read only the curren
 
 Optional progress tracking: [references/tracking-issue.md](references/tracking-issue.md).
 
+Fetch linked files only when a step says to copy or adapt them.
+
 ## Workflow
 
 1. **Inventory.** Check tools: `git`, `gh auth status`, `uv`, `git flow version`. Then gather:
