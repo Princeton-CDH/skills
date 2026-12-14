@@ -1,20 +1,18 @@
 # Tracking issue
 
-Optional: a GitHub issue that records the setup plan and progress. Offer it after the inventory and plan are agreed, before making changes.
+Optional GitHub issue recording the setup plan and progress. Offer it after the plan is agreed, before changes.
 
-## Find an existing issue first
+## Find an existing issue
 
 ```sh
 gh issue list --state open --search "setup in:title"
 ```
 
-This search is broad (it also matches issues *about* setup tooling, for example). Show any matches and ask the user to confirm which, if any, is the setup plan. If the user names an issue or confirms a match, use it as the plan's starting point and don't create a duplicate. Treat its checklist as the user's intent; propose additions rather than rewriting it.
+The search is broad; show matches and ask which (if any) is the setup plan. If one is confirmed or named, use its checklist as the user's intent: propose additions, don't rewrite, don't duplicate.
 
-## Create
+## Create (remote)
 
-Creating an issue is a remote change: show the title and body, then ask. Approval to create covers the progress comments and checkbox updates below; ask again before anything else.
-
-Body template:
+Show title and body, then ask. Approval covers later progress comments and checkbox updates; ask again for anything else.
 
 ```markdown
 Set up project repo following <example repos>.
@@ -29,22 +27,22 @@ Branching model: <classic git-flow | GitHub flow> — <one-line reason>
 - [ ] README local development section
 ```
 
-Include only topics in the agreed plan; use the repo's existing labels if the user wants (e.g., a sprint label).
+Include only agreed topics. Use repo labels if the user wants.
 
 ## Update
 
-After each topic is verified:
+After each verified topic:
 
-1. Comment with what changed, how it was verified, and the commit or PR. Describe the real state: if changes are only staged or uncommitted, say so.
-1. Check off that item by editing the body (`gh issue edit <n> --body-file`), preserving everything else in it.
+1. Comment: what changed, how verified, commit or PR. Be accurate: say if changes are only staged or uncommitted.
+1. Check off the item with `gh issue edit <n> --body-file`, preserving the rest of the body.
 
-In the final summary, comment with remaining follow-ups that need a human. Never close the issue; the user decides when setup is done.
+At the end, comment with human follow-ups. Never close the issue.
 
 ## Deferred items
 
-If some steps depend on project code that isn't merged yet, add a "Deferred until <PR or branch> is merged" section to the body with unchecked items. When the skill is re-run later, start from that list.
+If steps depend on unmerged code, add a "Deferred until <PR or branch> is merged" section with unchecked items. On a later run, start from that list.
 
-## Example
+## Examples
 
 - [lifting-layers#4](https://github.com/Princeton-CDH/lifting-layers/issues/4)
 - [madad#8](https://github.com/Princeton-CDH/madad/issues/8), set up in [madad#9](https://github.com/Princeton-CDH/madad/pull/9)

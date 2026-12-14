@@ -2,15 +2,13 @@
 
 ## Inspect first
 
-List `.github/workflows/`. For each workflow note: triggers and path filters, job names (these become status check names for [rulesets](rulesets.md); keep them short), whether actions are pinned to SHAs, `permissions`, `concurrency`, and whether checks duplicate tool versions that pre-commit already defines.
+For each workflow in `.github/workflows/`, note: triggers and path filters, job names (these become required-check names; keep them short), SHA pinning, `permissions`, `concurrency`, and duplicated tool versions that pre-commit already defines.
 
 ## Workflows to offer
 
-Offer only what fits the repo; ask before adding each.
+Offer only what fits; ask before adding each.
 
 ### Checks (pre-commit)
-
-Run the same pre-commit config contributors use, so versions and flags live in one place:
 
 ```yaml
 name: Check
@@ -35,13 +33,9 @@ jobs:
       - run: uvx --with pre-commit-uv pre-commit run --all-files --show-diff-on-failure
 ```
 
-`--show-diff-on-failure` prints what a formatter would change, so contributors can see the problem in the CI log.
-
-Look up current SHAs rather than copying them from examples (e.g., `git ls-remote --tags https://github.com/actions/checkout`).
+Look up current SHAs (e.g., `git ls-remote --tags https://github.com/actions/checkout`); don't copy them from examples.
 
 ### Unit tests (uv)
-
-Install test dependencies without the `dev` group. `uv sync` includes `dev` by default, and `uv run` re-syncs, which can undo earlier installs; these env vars change both defaults:
 
 ```yaml
 env:
@@ -54,11 +48,11 @@ steps:
   - run: uv run pytest
 ```
 
-Use the test command and Python version the repo already uses (`.python-version` is the usual source). Django apps may need a database service; follow existing CDH Django workflows.
+Use the repo's test command and `.python-version`. Django apps may need a database service; follow existing CDH Django workflows.
 
 ### marimo notebooks
 
-**Check** on PRs and pushes to `main`: lint the notebook and confirm it still exports.
+**Check** on PRs and pushes to `main`:
 
 ```yaml
 steps:
@@ -73,86 +67,66 @@ steps:
     run: uv run --locked marimo export html-wasm --mode edit notebook.py -o build/index.html
 ```
 
-If pre-commit already runs Ruff, run pre-commit here instead of repeating Ruff.
+If pre-commit already runs Ruff, run pre-commit instead.
 
-**Publish** to GitHub Pages on push to `main` (and `workflow_dispatch`): a `build` job exports to `build/` and uploads with `actions/upload-pages-artifact`; a `deploy` job uses `actions/deploy-pages` with `environment: github-pages` and job-level `permissions: {pages: write, id-token: write}`. Use `concurrency: {group: pages, cancel-in-progress: false}` so a deployment in progress isn't cancelled. Pages must be set to deploy from GitHub Actions (Settings → Pages); that's a remote setting, so confirm first:
+**Publish** to Pages on push to `main` and `workflow_dispatch`:
 
-```sh
-gh api repos/{owner}/{repo}/pages --method POST -f build_type=workflow
-```
+- `build` job: export to `build/`, upload with `actions/upload-pages-artifact`.
+- `deploy` job: `actions/deploy-pages`, `environment: github-pages`, `permissions: {pages: write, id-token: write}`.
+- `concurrency: {group: pages, cancel-in-progress: false}`.
+- `--mode run` instead of `--mode edit` to hide code.
+- **(remote)** Set Pages to deploy from Actions: `gh api repos/{owner}/{repo}/pages --method POST -f build_type=workflow`
 
-Use `--mode run` instead of `--mode edit` if readers shouldn't see or edit code.
+### git-flow PR branch check (classic only, optional)
 
-### git-flow PR branch check (classic git-flow)
+Rulesets can't restrict a PR's source branch. This fails PRs into `main` unless from `release/`/`hotfix/`, and into `develop` unless from `feature/`, `bugfix/`, `dependabot/`, or `main`. Copy and adapt [spanerr's `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml) (no checkout, `permissions: {}`, `github.head_ref` via `env`). Job name: `gitflow-branches`.
 
-Rulesets can't restrict which branch a PR comes from. This workflow fails PRs into `main` unless they come from `release/` or `hotfix/`, and PRs into `develop` unless they come from `feature/`, `bugfix/`, `dependabot/`, or `main`. Copy and adapt [spanerr's `pr-check.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/pr-check.yml): it has no checkout, `permissions: {}`, and passes `github.head_ref` through `env`. Give the job a short name (`name: gitflow-branches`) so it's easy to require in a ruleset.
-
-- **Pros:** catches PRs opened against the wrong base, or Dependabot PRs aimed at `main`, before review.
-- **Cons:** rejects any branch name outside the git-flow pattern (e.g., `fix-typo`, or branches made without git-flow), so contributors have to rename branches. Add any other prefixes the team uses.
-- It only blocks merging if its job is a required check in a [ruleset](rulesets.md); otherwise it's a visible warning.
-
-Keep it separate from the changelog check below: they need different triggers and permissions, and are required or overridden separately.
+Tradeoff: catches wrong-base PRs, but rejects other branch names (add prefixes the team uses). Blocks merging only if required in a ruleset. Keep it separate from the changelog check.
 
 ### Changelog check
 
-Add this only once a `CHANGELOG.md` (or equivalent) exists; see [project.md](project.md). The `release-prep` skill also offers it when it creates a changelog. Offer a check that fails PRs into `develop` or `main` unless they change the changelog or carry a `no changelog` label. Based on [changelog-check-action](https://github.com/tarides/changelog-check-action); copy and adapt [spanerr's `changelog.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/changelog.yml). Key parts:
+Only once a changelog exists. Fails PRs into `develop`/`main` unless the changelog changed or the PR has a `no changelog` label. Copy and adapt [spanerr's `changelog.yml`](https://github.com/Princeton-CDH/spanerr/blob/main/.github/workflows/changelog.yml):
 
-- Trigger on `pull_request` types `opened, synchronize, reopened, labeled, unlabeled` so adding the label re-runs it.
-- Checkout with `fetch-depth: 0`, then `git diff --exit-code "origin/${BASE_REF}" -- CHANGELOG.md`.
-- Pass `github.base_ref` and the label check through `env`, not inline in `run:` (zizmor flags template injection).
+- Trigger on `pull_request` types `opened, synchronize, reopened, labeled, unlabeled`.
+- Checkout with `fetch-depth: 0`; `git diff --exit-code "origin/${BASE_REF}" -- CHANGELOG.md`.
+- Pass `github.base_ref` and the label check via `env`, not inline (zizmor flags injection).
 
-**Don't make it a required check** in [rulesets](rulesets.md): Dependabot and post-release PRs would be blocked until someone adds the label. A failing, non-required check is a visible reminder without the friction.
+**Don't make it required**: it would block Dependabot and post-release PRs.
 
-The workflow needs the `no changelog` label to exist. Creating it is a remote change, so confirm first, then create it only if missing:
+**(remote)** Create the label if missing:
 
 ```sh
 gh label list --search "no changelog" --json name --jq '.[].name' | grep -qx "no changelog" \
   || gh label create "no changelog" --color ededed --description "Changes not user-visible; skip the changelog check"
 ```
 
-Adjust the label name and changelog path if the repo uses different ones.
-
 ### CodeQL
 
-Check whether CodeQL default setup is already enabled (`gh api repos/{owner}/{repo}/code-scanning/default-setup`). Offer two options:
+Check: `gh api repos/{owner}/{repo}/code-scanning/default-setup`. Offer one (never both; they conflict):
 
-- **Default setup:** no workflow file; enabled in repo settings. Simplest. Enabling it is a remote change, so confirm first.
-- **Workflow file:** start from GitHub's current "CodeQL Advanced" template, saved as `.github/workflows/codeql.yml` with `name: CodeQL`. Remove the template's commented-out options and instructions, pin actions to SHAs, and set minimal `permissions`. Scan `actions` and `python` with `build-mode: none` in the language matrix, and name the job `codeql (${{ matrix.language }})` so the checks are `codeql (actions)` and `codeql (python)`. The workflow is versioned and reviewed with the repo, and covers workflow files too.
-
-Notes for the workflow option:
-
-- The Python scan may fail on a branch with no Python code yet; add `python` once there is some.
-- Don't also enable default setup in repo settings; the two conflict, and GitHub rejects the workflow's results while default setup is on.
+- **Default setup (remote):** enabled in repo settings, no file. Simplest.
+- **Workflow file:** GitHub's "CodeQL Advanced" template as `.github/workflows/codeql.yml`, `name: CodeQL`. Strip comments, pin SHAs, minimal `permissions`. Matrix `actions` and `python` with `build-mode: none`; job name `codeql (${{ matrix.language }})`. Add `python` only once there's Python code.
 
 ## Hardening
 
-- **Pin actions to full commit SHAs** with a version comment (`@<sha> # v4.2.0`); Dependabot updates both. A repo setting can require SHA pinning (see [rulesets.md](rulesets.md)).
-- **Set minimal `permissions`** at the workflow or job level, usually `contents: read`; `permissions: {}` grants none. Unlisted permissions default to none once a block exists. Dependabot flags workflows without one. [Reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions).
-- **Add `concurrency`** to cancel superseded runs on the same branch, as in the example above.
-- **Avoid path filters on workflows that provide required checks**; a skipped required check stays pending and blocks merging.
-- Run [zizmor](https://github.com/zizmorcore/zizmor) (via pre-commit) to catch common workflow security issues.
+- Pin actions to full SHAs with a version comment (`@<sha> # v4.2.0`).
+- Minimal `permissions` (usually `contents: read`; `{}` for none).
+- `concurrency` to cancel superseded runs.
+- No path filters on workflows that provide required checks (skipped required checks block merging).
+- `persist-credentials: false` on checkout.
 
 ### Workflow-linting hooks
 
-Add `action-validator` and `zizmor` to `.pre-commit-config.yaml` in this topic (see the hook menu in [pre-commit.md](pre-commit.md)), **after** hardening existing workflows, so the hooks pass and the topic can be committed on its own. Order: harden workflows (pin SHAs, `permissions`, `persist-credentials: false`), add the hooks, freeze them, run pre-commit.
-
-## Writing tips
-
-- Job-level `if:` can omit `${{ }}` except when the expression starts with `!`.
-- References: [contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts), [event payloads](https://docs.github.com/en/webhooks/webhook-events-and-payloads).
+Add `action-validator` and `zizmor` to `.pre-commit-config.yaml` in this topic, in this order: harden existing workflows → add hooks → `pre-commit autoupdate --freeze` → `pre-commit run --all-files`. Adding them before hardening makes zizmor fail.
 
 ## Verify
 
-Run pre-commit (with `action-validator`/`zizmor` if configured). After pushing, check runs with `gh run list` / `gh run view`.
+Run pre-commit. After pushing: `gh run list`, `gh run view`. If no checks appear on a PR, check for merge conflicts (`gh pr view <n> --json mergeable,mergeStateStatus`); `pull_request` workflows don't run on unmergeable PRs.
 
-If no checks appear on a PR, check for merge conflicts first; `pull_request` workflows don't run while the PR can't be merged:
-
-```sh
-gh pr view <n> --json mergeable,mergeStateStatus
-```
+Tips: job-level `if:` can omit `${{ }}` unless it starts with `!`. References: [contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts), [event payloads](https://docs.github.com/en/webhooks/webhook-events-and-payloads).
 
 ## Examples
 
 - marimo check and Pages publish: [abcbooks](https://github.com/Princeton-CDH/abcbooks/tree/main/.github/workflows)
-- Pre-commit check, CodeQL, and git-flow PR branch check (Django app): [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
-- Python package unit tests (uv, version/resolution matrix, Codecov), changelog check, and git-flow PR branch checks: [spanerr](https://github.com/Princeton-CDH/spanerr/tree/main/.github/workflows)
+- Pre-commit check, CodeQL, git-flow branch check (Django): [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+- Unit tests (uv, matrix, Codecov), changelog check, branch check: [spanerr](https://github.com/Princeton-CDH/spanerr/tree/main/.github/workflows)

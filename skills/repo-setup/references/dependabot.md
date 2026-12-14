@@ -2,7 +2,7 @@
 
 ## Inspect first
 
-Read `.github/dependabot.yml` if present. With `gh`, check whether alerts, security updates, and secret scanning are enabled:
+Read `.github/dependabot.yml`. Check remote settings:
 
 ```sh
 gh api repos/{owner}/{repo}/vulnerability-alerts --silent && echo alerts on
@@ -11,7 +11,7 @@ gh api repos/{owner}/{repo} --jq '.security_and_analysis'
 
 ## Version updates
 
-Version updates are configured in `.github/dependabot.yml`. The team default is grouped weekly updates with a 7-day cooldown, one PR per ecosystem, for GitHub Actions, pre-commit hooks, and uv:
+Team default: weekly, grouped (one PR per ecosystem), 7-day cooldown. Include only ecosystems the repo uses (`uv` needs `uv.lock`).
 
 ```yaml
 version: 2
@@ -47,20 +47,18 @@ updates:
         patterns: ["*"]
 ```
 
-- **Classic git-flow:** add `target-branch: "develop"` to each entry; otherwise Dependabot opens PRs against `main`, bypassing the release process.
-- Include only ecosystems the repo uses (`uv` needs a `uv.lock`). Without `groups`, Dependabot opens one PR per update.
-- The cooldown means new releases aren't adopted until they're a week old, which gives time for broken or malicious releases to be caught. Security updates ignore it.
-- Dependabot preserves pinned SHAs and their version comments for both Actions (`@<sha> # v1.2.3`) and frozen pre-commit hooks.
+- **Classic git-flow:** add `target-branch: "develop"` to each entry.
+- Cooldown delays adopting new releases a week (catches broken/malicious ones); security updates ignore it.
+- Dependabot keeps pinned SHAs and version comments for Actions and frozen pre-commit hooks.
+- [Options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference).
 
-See the [options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference).
+Tell the user: **version updates start only once `dependabot.yml` is on `main`** (with git-flow, after the next release).
 
-**Version updates only start once `dependabot.yml` is on the default branch (`main`).** With git-flow, that's after the next release, even with `target-branch: "develop"`. Say so in the summary so the user doesn't expect PRs right away.
+## Security updates and secret scanning (remote)
 
-## Security updates, alerts, and secret scanning
+Alerts must be on first: `gh api -X PUT repos/{owner}/{repo}/vulnerability-alerts`.
 
-Security updates (PRs that fix alerted vulnerabilities) and secret scanning are repository settings. These are remote changes: show the command and get explicit confirmation, or leave them as a follow-up for the user.
-
-Include only the settings that the inspect command shows as off. For example, if secret scanning is already on, send only `dependabot_security_updates`. Write the payload to a file in the session temp folder so the command works in any shell (no heredocs):
+Send only settings that are currently off:
 
 ```json
 {"security_and_analysis": {
@@ -74,12 +72,8 @@ Include only the settings that the inspect command shows as off. For example, if
 gh api -X PATCH repos/{owner}/{repo} --input <tmpdir>/security.json
 ```
 
-A short payload can also be piped: `echo '<json>' | gh api -X PATCH repos/{owner}/{repo} --input -`.
-
-Dependabot alerts must be on for security updates (`gh api -X PUT repos/{owner}/{repo}/vulnerability-alerts`). Secret scanning finds committed credentials; push protection blocks pushes that contain them. Both are free for public repos. Re-run the inspect command to confirm.
-
-Security updates can be grouped in Settings → Advanced Security. If alerts are noisy, mention [auto-triage rules](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-dependabot-auto-triage-rules).
+Re-run the inspect commands to confirm. Optional: group security updates (Settings → Advanced Security); [auto-triage rules](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-dependabot-auto-triage-rules) for noisy alerts.
 
 ## Examples
 
-- Actions, pre-commit, and uv with cooldown, targeting `develop`: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
+- Actions, pre-commit, uv with cooldown, targeting `develop`: [madad#9](https://github.com/Princeton-CDH/madad/pull/9)
