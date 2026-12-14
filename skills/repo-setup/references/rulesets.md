@@ -2,7 +2,7 @@
 
 Everything here is **(remote)** and needs admin access. Use rulesets, not legacy branch protection.
 
-**Keep rules light:** stop accidents (deletions, force pushes, merging failing code), not add ceremony. Heavy rules on both branches have meant two approved PRs after every release.
+**Keep rules light:** prevent accidents (deletions, force pushes, merging failing code), but don't add extra signoffs to regular steps like post-release updates.
 
 ## Inspect first
 
@@ -17,7 +17,7 @@ Propose migrating legacy protection to a ruleset. If existing rules are heavier 
 ## Team default
 
 | Rule | `main` | `develop` (classic only) |
-|---|---|---|
+| ----------------------- | ------ | ------------------------ |
 | Restrict deletions | yes | yes |
 | Block force pushes | yes | yes |
 | Require PR (1 approval) | yes | no |
@@ -61,22 +61,30 @@ If no checks run, see Verify in [github-actions.md](github-actions.md).
   "name": "Protect main",
   "target": "branch",
   "enforcement": "active",
-  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+  "conditions": {
+    "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] }
+  },
   "rules": [
-    {"type": "deletion"},
-    {"type": "non_fast_forward"},
-    {"type": "pull_request", "parameters": {
-      "required_approving_review_count": 1,
-      "dismiss_stale_reviews_on_push": false,
-      "require_code_owner_review": false,
-      "require_last_push_approval": false,
-      "required_review_thread_resolution": false
-    }},
-    {"type": "required_status_checks", "parameters": {
-      "strict_required_status_checks_policy": false,
-      "do_not_enforce_on_create": true,
-      "required_status_checks": [{"context": "<job name>"}]
-    }}
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": true,
+        "required_status_checks": [{ "context": "<job name>" }]
+      }
+    }
   ]
 }
 ```
