@@ -104,7 +104,12 @@ gh label list --search "no changelog" --json name --jq '.[].name' | grep -qx "no
 
 Check: `gh api repos/{owner}/{repo}/code-scanning/default-setup`. Offer one (never both; they conflict):
 
-- **Default setup (remote):** enabled in repo settings, no file. Simplest.
+- **Default setup (remote):** enabled in repo settings, no file. Simplest:
+
+  ```sh
+  gh api -X PATCH repos/{owner}/{repo}/code-scanning/default-setup -f state=configured -f query_suite=default
+  ```
+
 - **Workflow file:** GitHub's "CodeQL Advanced" template as `.github/workflows/codeql.yml`, `name: CodeQL`. Strip comments, pin SHAs, minimal `permissions`. Matrix `actions` and `python` with `build-mode: none`; job name `codeql (${{ matrix.language }})`. Add `python` only once there's Python code.
 
 ## Hardening
