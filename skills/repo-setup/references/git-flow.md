@@ -29,6 +29,18 @@ git config --get-regexp '^gitflow\.'
 git config --remove-section gitflow.branch  # repeat per stale section, e.g. gitflow.prefix
 ```
 
+## Leftover remote `develop`
+
+On GitHub flow, a leftover `origin/develop` may hold work not on `main`. Check before deleting:
+
+```sh
+git log --oneline origin/main..origin/develop
+```
+
+- Empty: ask, then `git push origin --delete develop`.
+- Ahead of `main`: offer to fast-forward `main` (`git merge --ff-only origin/develop`, or a PR if rulesets block pushes), then delete.
+- Diverged: ask how to reconcile. Never delete unmerged work.
+
 ## Install and initialize
 
 Use [git-flow-next](https://git-flow.sh) (successor to unmaintained `git-flow`/`git-flow-avh`; reads their config). Ask before installing or upgrading.
