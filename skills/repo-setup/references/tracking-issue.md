@@ -27,7 +27,11 @@ Branching model: <classic git-flow | GitHub flow> — <one-line reason>
 - [ ] Dependabot
 - [ ] Rulesets: protect <branches>
 - [ ] README local development section
+
+:robot: Assisted-by: <harness>:<model> [repo-setup]
 ```
+
+End the issue body and every comment with `:robot: Assisted-by: <harness>:<model> [repo-setup]`: the current agent harness (e.g., `ClaudeCode`, `OpenCode`) and model ID (e.g., `claude-opus-4.8`).
 
 Include only agreed topics. Use repo labels if the user wants.
 
