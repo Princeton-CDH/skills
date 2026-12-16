@@ -2,6 +2,8 @@
 
 Optional GitHub issue recording the setup plan and progress. Offer it after the plan is agreed, before changes.
 
+Everything is posted via `gh` as the user; say so when offering. If posting is blocked, give the user the text or commands instead of skipping.
+
 ## Find an existing issue
 
 ```sh
