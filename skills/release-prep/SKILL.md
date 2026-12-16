@@ -82,6 +82,8 @@ gh pr list --state merged --search "merged:>=<last-tag-date>" --json number,titl
 
 Dedupe via `#123` references in commits; group Features/Fixes/Other by label or commit prefix. Insert at the top of `changelog_file` (or `CHANGELOG.rst`/`.md`/`docs/changelog.rst`) with `<!-- DRAFT — generated from git log + closed issues/PRs -->`. Match existing style; keep it short and user-facing. In the summary, list every closed issue/PR found as ✅ included / ⚠️ excluded + reason.
 
+If this release creates the changelog, or the repo has no changelog PR check, mention as a follow-up that the `repo-setup` skill can add one (see its `github-actions.md`).
+
 **7. Open work** 🚩
 
 ```bash
